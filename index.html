@@ -89,7 +89,7 @@
   }
   .polaroid img, #lbImg {
     display: block; width: 100%;
-    aspect-ratio: 1 / 1; object-fit: cover;
+    aspect-ratio: 1 / 1; object-fit: contain;
     background: #2a2230;
     pointer-events: none;
     box-shadow: inset 0 0 0 1px rgba(0,0,0,.15);
@@ -288,7 +288,7 @@
   #storyReveal.fade-away{opacity:0;}
   #storyReveal .memory-frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#020303;}
   #storyReveal .memory-frame:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%);}
-  #storyReveal .memory-photo{position:absolute;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.22);filter:brightness(.82) saturate(1.04);}
+  #storyReveal .memory-photo{position:absolute;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1);filter:brightness(.82) saturate(1.04);}
   #storyReveal .memory-photo.active{animation:cinemaPhoto .95s cubic-bezier(.2,.65,.25,1) both;}
   #storyReveal .reveal-quote{position:absolute;z-index:3;top:calc(10vh + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:92vw;color:#fff4df;font:clamp(23px,5.6vw,48px)/1.15 Georgia,serif;text-shadow:0 3px 25px rgba(0,0,0,.95);letter-spacing:.01em;pointer-events:none;}
   #storyReveal .date-ticker{position:absolute;z-index:3;bottom:calc(7vh + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,244,220,.94);font:600 clamp(12px,3vw,17px)/1 Arial,sans-serif;letter-spacing:.28em;text-shadow:0 2px 14px #000;pointer-events:none;}
@@ -301,9 +301,9 @@
   #storyReveal .burst-heart{position:absolute;left:50%;top:50%;font-size:clamp(38px,9vw,88px);line-height:1;opacity:0;transform:translate(-50%,-50%) scale(.12);will-change:transform,opacity;}
   #storyReveal .heart-burst.active .burst-heart{animation:heartFly 2.88s cubic-bezier(.12,.75,.22,1) forwards;animation-delay:var(--d);}
   #storyReveal .skip-reveal{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:8;border:1px solid rgba(255,255,255,.42);background:rgba(0,0,0,.38);color:#fff;border-radius:30px;padding:10px 15px;font:12px Arial,sans-serif;cursor:pointer;backdrop-filter:blur(8px);}
-  @keyframes cinemaPhoto{0%{opacity:0;transform:scale(1.22) translateX(3vw);filter:brightness(.5) blur(4px)}14%{opacity:1}78%{opacity:1;transform:scale(1.04) translateX(0);filter:brightness(1) blur(0)}100%{opacity:0;transform:scale(1.12) translateX(-2vw);filter:brightness(.75) blur(2px)}}
+  @keyframes cinemaPhoto{0%{opacity:0;transform:scale(.94);filter:brightness(.5) blur(4px)}14%{opacity:1}78%{opacity:1;transform:scale(1);filter:brightness(1) blur(0)}100%{opacity:0;transform:scale(1);filter:brightness(.75) blur(2px)}}
   @keyframes heartFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.6) rotate(var(--r))}}
-  @media(max-width:600px){#storyReveal .memory-photo{width:100%;height:100%;object-fit:cover;}#storyReveal .reveal-quote{top:calc(12vh + env(safe-area-inset-top));width:90vw;font-size:clamp(25px,7vw,36px);}#storyReveal .date-ticker{bottom:calc(9vh + env(safe-area-inset-bottom));}}
+  @media(max-width:600px){#storyReveal .memory-photo{width:100%;height:100%;object-fit:contain;}#storyReveal .reveal-quote{top:calc(12vh + env(safe-area-inset-top));width:90vw;font-size:clamp(25px,7vw,36px);}#storyReveal .date-ticker{bottom:calc(9vh + env(safe-area-inset-bottom));}}
   @media(prefers-reduced-motion:reduce){#storyReveal .memory-photo.active{animation-duration:.2s!important}}
 
   #letterModal {
@@ -974,11 +974,19 @@ function clearRevealTimers(){
   revealTimer=null;
   revealIntervals.forEach(clearInterval); revealIntervals=[];
 }
+const REVEAL_SONG = 0;    // Noah Kahan - Everywhere, Everything
+const REVEAL_START = 62;  // seconden (1:02)
+function playRevealSong(){
+  loadTrack(REVEAL_SONG,false);
+  audio.addEventListener('loadedmetadata',()=>{ if(currentTrack===REVEAL_SONG) audio.currentTime=REVEAL_START; },{once:true});
+  audio.play().catch(()=>{});
+}
 function startStoryReveal(){
   const screen=$('storyReveal'), frame=$('memoryFrame'), burst=$('heartBurst');
   if(!screen||!frame||!burst){puzzleState.revealSeen=true;savePuzzleState();renderHeart();return;}
   clearRevealTimers(); revealFinished=false;
   closeLetters();
+  playRevealSong();
   screen.classList.remove('fade-away','final-moment');
   frame.innerHTML=REVEAL_PHOTOS.map((src,i)=>`<img class="memory-photo" data-memory="${i}" src="${encodeURI(src)}" alt="Herinnering ${i+1}">`).join('');
   frame.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.style.display='none';}));
