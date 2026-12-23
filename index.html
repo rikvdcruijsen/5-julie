@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-<title>06.06.2026</title>
+<title>24.12.2026 · Voor jou</title>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -281,14 +281,40 @@
   }
   #heartBtn.hasNew #badge { display: block; }
 
+
+  /* Volledig scherm: filmische tijdreis vóór de kerstbrief */
+  #storyReveal{position:fixed;inset:0;z-index:1200;display:none;overflow:hidden;background:#020303;color:#fff;align-items:center;justify-content:center;text-align:center;padding:0;opacity:1;transition:opacity 1.15s ease;}
+  #storyReveal.show{display:flex;}
+  #storyReveal.fade-away{opacity:0;}
+  #storyReveal .memory-frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#020303;}
+  #storyReveal .memory-frame:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.32) 100%);}
+  #storyReveal .memory-photo{position:absolute;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.22);filter:brightness(.82) saturate(1.04);}
+  #storyReveal .memory-photo.active{animation:cinemaPhoto .95s cubic-bezier(.2,.65,.25,1) both;}
+  #storyReveal .reveal-quote{position:absolute;z-index:3;top:calc(10vh + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:92vw;color:#fff4df;font:clamp(23px,5.6vw,48px)/1.15 Georgia,serif;text-shadow:0 3px 25px rgba(0,0,0,.95);letter-spacing:.01em;pointer-events:none;}
+  #storyReveal .date-ticker{position:absolute;z-index:3;bottom:calc(7vh + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:rgba(255,244,220,.94);font:600 clamp(12px,3vw,17px)/1 Arial,sans-serif;letter-spacing:.28em;text-shadow:0 2px 14px #000;pointer-events:none;}
+  #storyReveal .countdown-screen{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#18372e 0%,#050907 72%);transition:opacity .7s ease;}
+  #storyReveal .countdown-screen.hide{opacity:0;pointer-events:none;}
+  #storyReveal .countdown-number{font:clamp(120px,34vw,280px)/.9 Georgia,serif;color:#fff0cf;text-shadow:0 0 42px rgba(224,183,103,.55);font-variant-numeric:tabular-nums;}
+  #storyReveal.final-moment .reveal-quote{opacity:0;transition:opacity .5s ease;}
+  #storyReveal .heart-burst{position:absolute;inset:0;width:100vw;height:100dvh;pointer-events:none;overflow:hidden;opacity:0;z-index:7;}
+  #storyReveal .heart-burst.active{opacity:1;}
+  #storyReveal .burst-heart{position:absolute;left:50%;top:50%;font-size:clamp(38px,9vw,88px);line-height:1;opacity:0;transform:translate(-50%,-50%) scale(.12);will-change:transform,opacity;}
+  #storyReveal .heart-burst.active .burst-heart{animation:heartFly 2.88s cubic-bezier(.12,.75,.22,1) forwards;animation-delay:var(--d);}
+  #storyReveal .skip-reveal{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:8;border:1px solid rgba(255,255,255,.42);background:rgba(0,0,0,.38);color:#fff;border-radius:30px;padding:10px 15px;font:12px Arial,sans-serif;cursor:pointer;backdrop-filter:blur(8px);}
+  @keyframes cinemaPhoto{0%{opacity:0;transform:scale(1.22) translateX(3vw);filter:brightness(.5) blur(4px)}14%{opacity:1}78%{opacity:1;transform:scale(1.04) translateX(0);filter:brightness(1) blur(0)}100%{opacity:0;transform:scale(1.12) translateX(-2vw);filter:brightness(.75) blur(2px)}}
+  @keyframes heartFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.6) rotate(var(--r))}}
+  @media(max-width:600px){#storyReveal .memory-photo{width:100%;height:100%;object-fit:cover;}#storyReveal .reveal-quote{top:calc(12vh + env(safe-area-inset-top));width:90vw;font-size:clamp(25px,7vw,36px);}#storyReveal .date-ticker{bottom:calc(9vh + env(safe-area-inset-bottom));}}
+  @media(prefers-reduced-motion:reduce){#storyReveal .memory-photo.active{animation-duration:.2s!important}}
+
   #letterModal {
     position: fixed; inset: 0; z-index: 500;
     background: rgba(0,0,0,.6);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
     display: flex; align-items: center; justify-content: center; padding: 20px;
-    opacity: 0; pointer-events: none; transition: opacity .35s ease;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .45s ease, visibility 0s linear .45s;
   }
-  #letterModal.show { opacity: 1; pointer-events: auto; }
+  #letterModal.show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .45s ease, visibility 0s; }
   #letterCard {
     position: relative; width: min(370px, 100%); max-height: 80vh; overflow-y: auto; touch-action: pan-y;
     padding: 22px 20px 12px; border-radius: 6px;
@@ -300,6 +326,27 @@
     transform: translateY(24px) scale(.96); transition: transform .45s cubic-bezier(.2,.9,.3,1.1);
   }
   #letterModal.show #letterCard { transform: none; }
+  /* Subtiele kerst-scrollbar voor de puzzelkaart */
+  #letterCard {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(157, 119, 57, .72) rgba(112, 91, 57, .08);
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+  }
+  #letterCard::-webkit-scrollbar { width: 7px; }
+  #letterCard::-webkit-scrollbar-track {
+    background: rgba(112, 91, 57, .08);
+    border-radius: 12px;
+    margin: 14px 3px;
+  }
+  #letterCard::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #c9a765, #8b6a3d);
+    border: 1px solid rgba(255, 248, 233, .75);
+    border-radius: 12px;
+  }
+  #letterCard::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #d8bd83, #a17b48);
+  }
   #letterClose { position: absolute; top: 8px; right: 12px; font-size: 26px; color: #8a6a44; line-height: 1; padding: 4px 8px; }
   #letterCard h2 { font-family: var(--hand); font-size: 34px; font-weight: 700; line-height: 1; }
   #letterSub { font-size: 12px; color: #8a6a44; margin: 4px 0 16px; }
@@ -324,6 +371,125 @@
   @media (prefers-reduced-motion: reduce) {
     #heartBtn.hasNew, .slot.unread, .disc { animation: none; }
   }
+
+
+  /* ── Kerstthema: alleen kleuren en decoratie, bestaande posities blijven gelijk ── */
+  #bg {
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 30%, rgba(70,150,105,.34), rgba(70,150,105,0) 70%),
+      radial-gradient(ellipse 70% 50% at 20% 85%, rgba(205,166,83,.20), rgba(205,166,83,0) 70%),
+      linear-gradient(180deg, #173b30, #091d19);
+  }
+  #player {
+    background: linear-gradient(145deg, rgba(20,66,48,.76), rgba(9,29,25,.72));
+    border-color: rgba(231,202,139,.24);
+  }
+  .disc::after { background: radial-gradient(circle, #111 0 2px, #d9b66f 2.5px); }
+  .pBtn.main { background: linear-gradient(145deg, #d8b66d, #a77a32); box-shadow: 0 4px 14px rgba(167,122,50,.35); }
+  .pBtn.main:hover { background: linear-gradient(145deg, #e8ca87, #b88a40); }
+  .pBtn.on { color: #e6c77e; background: rgba(230,199,126,.16); }
+  #barFill { background: linear-gradient(90deg, #f1d99b, #b88a40); }
+  #vol { accent-color: #d8b66d; }
+  #trackList li.current { background: linear-gradient(90deg, rgba(216,182,109,.24), rgba(216,182,109,.06)); }
+  #trackList li.current .t { color: #f1d99b; }
+  #trackList li.current .n { color: #d8b66d; }
+  #heartBtn .giftGlow { opacity:0; transition:opacity .5s; }
+  #heartBtn.hasNew .giftGlow, #heartBtn.open .giftGlow { opacity:1; }
+  #badge { background:#f6e8c5; color:#8c1f2d; }
+  #letterCard {
+    color:#3e3022;
+    background:
+      repeating-linear-gradient(0deg, rgba(120,80,30,.045) 0 1px, transparent 1px 28px),
+      linear-gradient(160deg, #fff8e9, #ead9b5);
+  }
+  #letterCard h2 { color:#28513d; }
+  #letterSub { color:#8a7047; }
+  .slot { background:rgba(255,255,255,.52); border-color:rgba(120,80,30,.22); }
+  .slot.unread { background:#fff8e8; border-color:#c49a4e; box-shadow:0 2px 10px rgba(196,154,78,.28); }
+  #snowLayer { position:fixed; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+  .snowflake { position:absolute; top:-20px; color:rgba(255,255,255,.82); text-shadow:0 0 8px rgba(255,255,255,.45); animation:snowFall linear infinite; }
+  @keyframes snowFall { to { transform:translate3d(var(--drift),110vh,0) rotate(360deg); } }
+  #snowGround {
+    position:fixed; z-index:6; left:0; right:0; bottom:0; height:0;
+    pointer-events:none; opacity:0;
+    background:
+      radial-gradient(ellipse 19% 34px at 12% 0%, #fff 60%, transparent 64%),
+      radial-gradient(ellipse 24% 43px at 38% 0%, #fafdff 60%, transparent 64%),
+      radial-gradient(ellipse 22% 36px at 69% 0%, #fff 60%, transparent 64%),
+      radial-gradient(ellipse 18% 30px at 94% 0%, #f9fcff 60%, transparent 64%),
+      linear-gradient(to bottom, #fafdff 0%, #eef5f8 100%);
+    box-shadow:0 -5px 18px rgba(255,255,255,.28);
+    transition:height 9s ease-out, opacity 5s ease;
+  }
+  #snowGround.settled { height:var(--snow-height, 100px); opacity:.99; }
+  #snowGround.settled::before { opacity:1; }
+  /* Kleine, onregelmatige sneeuwduinen. */
+  #snowGround::before {
+    content:""; position:absolute; left:0; right:0; top:-25px; height:48px; opacity:0; transition:opacity 5s ease;
+    background:
+      radial-gradient(ellipse 17% 25px at 7% 100%, #fff 68%, transparent 72%),
+      radial-gradient(ellipse 22% 34px at 31% 100%, #fafdff 68%, transparent 72%),
+      radial-gradient(ellipse 18% 27px at 57% 100%, #fff 68%, transparent 72%),
+      radial-gradient(ellipse 24% 35px at 82% 100%, #fafdff 68%, transparent 72%),
+      radial-gradient(ellipse 12% 22px at 99% 100%, #fff 68%, transparent 72%);
+  }
+
+  #letterBody { user-select:text; -webkit-user-select:text; }
+  .puzzle-intro { color:#6d5a3d; font-size:13px; line-height:1.45; margin:0 0 12px; }
+  .puzzle-progress { display:flex; gap:7px; justify-content:center; margin:10px 0 14px; }
+  .piece { min-width:48px; padding:7px 8px; border:1px dashed #c4a66c; border-radius:7px; color:#b5a27e; font-weight:700; letter-spacing:2px; text-align:center; }
+  .piece.done { background:#e4eddf; border:1px solid #6c9878; color:#28513d; }
+  .puzzle-tabs { display:flex; gap:6px; margin:8px 0 12px; }
+  .puzzle-tab { flex:1; padding:8px 4px; border:1px solid #c9b68f; border-radius:8px; color:#5c4930; font-size:12px; }
+  .puzzle-tab.active { background:#28513d; color:#fff; border-color:#28513d; }
+  .puzzle-tab.done { background:#e4eddf; color:#28513d; border-color:#6c9878; }
+  .puzzle-title { font-size:17px; margin:8px 0 7px; color:#31543e; }
+  .puzzle-copy { font-size:13px; line-height:1.5; margin:0 0 10px; }
+  .puzzle-input { display:block; width:100%; padding:11px 10px; margin:10px 0 8px; border:1px solid #bba477; border-radius:8px; background:#fffdf7; color:#3e3022; text-align:center; font:700 18px Georgia,serif; letter-spacing:4px; text-transform:uppercase; }
+  .puzzle-action { display:block; width:100%; padding:11px 14px; margin-top:8px; border-radius:20px; background:#28513d; color:white; font-size:14px; }
+  .puzzle-action:active { transform:scale(.98); }
+  .puzzle-hint { display:block; margin:9px auto 0; color:#7b6849; font-size:12px; text-decoration:underline; }
+  .puzzle-feedback { min-height:18px; margin-top:7px; color:#9b2c31; font-size:12px; text-align:center; }
+  .photo-order-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+  .photo-order-item { min-width:0; padding:6px; border:1px solid #d5c6a7; border-radius:9px; background:rgba(255,255,255,.62); text-align:center; }
+  .photo-order-item img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:5px; pointer-events:none; }
+  .photo-order-item .photo-number { display:block; margin:4px 0; font-size:11px; color:#6b5739; font-weight:700; }
+  .photo-order-controls { display:flex; justify-content:center; gap:5px; }
+  .photo-order-controls button { width:27px; height:25px; border:1px solid #c9b68f; border-radius:5px; background:#fffaf0; color:#31543e; font-size:15px; line-height:1; }
+  .photo-order-item.dragging { opacity:.4; }
+  .photo-order-item.drag-over { outline:2px dashed #7b9b78; }
+  .photo-order-note { font-size:11px; color:#806d50; text-align:center; margin-top:5px; }
+  .slide-board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; width:min(100%,290px); margin:14px auto 10px; padding:9px; border-radius:14px; background:linear-gradient(145deg,#e8dfc9,#cdbb96); box-shadow:inset 0 2px 7px rgba(65,45,20,.16),0 5px 14px rgba(40,55,40,.10); }
+  .slide-tile { aspect-ratio:1; border:1px solid #d6c18f; border-radius:10px; background:linear-gradient(145deg,#35634a,#214531); color:#fff9e9; font:700 clamp(23px,7vw,34px) Georgia,serif; box-shadow:0 3px 5px rgba(20,35,25,.22); cursor:pointer; transition:transform .12s,background .15s; }
+  .slide-tile:active { transform:scale(.94); }
+  .slide-tile.empty { background:rgba(255,255,255,.35); border:1px dashed rgba(104,83,48,.25); box-shadow:none; cursor:default; }
+  .slide-note { text-align:center; color:#806d50; font-size:11px; margin:4px 0 8px; }
+  .door-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:14px 0; }
+  .christmas-door { min-width:0; aspect-ratio:.82; border:1px solid #c9a765; border-radius:7px; background:linear-gradient(145deg,#35684a,#1e432f); color:#f8e6b5; font:700 clamp(14px,4vw,20px) Georgia,serif; box-shadow:inset 0 0 0 3px rgba(255,255,255,.07),0 3px 6px rgba(30,40,25,.2); cursor:pointer; position:relative; }
+  .christmas-door::before { content:""; position:absolute; inset:5px; border:1px solid rgba(244,217,156,.38); border-radius:4px; pointer-events:none; }
+  .christmas-door:active { transform:scale(.96); }
+  .christmas-door.found { background:linear-gradient(145deg,#d9bd7d,#a98243); color:#fffdf4; border-color:#8f6c37; }
+  .christmas-door:disabled { cursor:default; opacity:1; }
+  .door-progress { display:flex; justify-content:center; gap:7px; margin:10px 0; }
+  .door-progress span { width:27px; height:7px; border-radius:8px; background:#d8c9aa; }
+  .door-progress span.done { background:#477653; }
+  .door-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:14px 0; }
+  .christmas-door { min-width:0; aspect-ratio: .82; border:1px solid #c9a765; border-radius:7px; background:linear-gradient(145deg,#35684a,#1e432f); color:#f8e6b5; font:700 clamp(14px,4vw,20px) Georgia,serif; box-shadow:inset 0 0 0 3px rgba(255,255,255,.07),0 3px 6px rgba(30,40,25,.2); cursor:pointer; position:relative; }
+  .christmas-door::before { content:""; position:absolute; inset:5px; border:1px solid rgba(244,217,156,.38); border-radius:4px; pointer-events:none; }
+  .christmas-door:active { transform:scale(.96); }
+  .christmas-door.found { background:linear-gradient(145deg,#d9bd7d,#a98243); color:#fffdf4; border-color:#8f6c37; }
+  .christmas-door:disabled { cursor:default; opacity:1; }
+  .door-progress { display:flex; justify-content:center; gap:7px; margin:10px 0; }
+  .door-progress span { width:27px; height:7px; border-radius:8px; background:#d8c9aa; }
+  .door-progress span.done { background:#477653; }
+  .count-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin:12px 0; padding:12px; border-radius:10px; background:rgba(255,255,255,.45); }
+  .count-grid span { font-size:23px; letter-spacing:3px; text-align:center; padding:5px 0; }
+  .letter-text { font-family:var(--hand); font-size:23px; line-height:1.3; white-space:pre-line; }
+  .letter-sign { margin-top:12px; color:#31543e; font-family:var(--hand); font-size:25px; }
+  .locked-note { padding:16px 10px; text-align:center; line-height:1.5; }
+  .countdown { margin:12px 0; font-size:23px; font-weight:700; color:#28513d; font-variant-numeric:tabular-nums; }
+  @media (prefers-reduced-motion: reduce) { .snowflake { animation:none; display:none; } }
+
 </style>
 </head>
 <body>
@@ -332,6 +498,8 @@
 
 <div id="bg"></div>
 <div id="vignette"></div>
+<div id="snowLayer" aria-hidden="true"></div>
+<div id="snowGround" aria-hidden="true"></div>
 <div id="hearts"></div>
 
 <!-- Touw en polaroids -->
@@ -379,20 +547,15 @@
 </div>
 
 <!-- Hart met brieven -->
-<button id="heartBtn" aria-label="Open de brieven">
-  <svg viewBox="0 0 64 58">
-    <defs>
-      <linearGradient id="heartG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ff7a9c"/><stop offset="1" stop-color="#d42a58"/>
-      </linearGradient>
-      <radialGradient id="glowG">
-        <stop offset="0" stop-color="#ffb3c6" stop-opacity=".9"/>
-        <stop offset="1" stop-color="#ff7a9c" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <ellipse class="glow" cx="32" cy="28" rx="38" ry="32" fill="url(#glowG)"/>
-    <path d="M32 54 C10 38 3 28 3 18 C3 9 10 3 18 3 C24 3 29 6 32 11 C35 6 40 3 46 3 C54 3 61 9 61 18 C61 28 54 38 32 54 Z" fill="url(#heartG)" stroke="#a81c44" stroke-width="1.5" stroke-linejoin="round"/>
-    <ellipse cx="19" cy="15" rx="7" ry="4.5" transform="rotate(-35 19 15)" fill="#fff" opacity=".45"/>
+<button id="heartBtn" aria-label="Open het kerstcadeau">
+  <svg viewBox="0 0 64 60" aria-hidden="true">
+    <defs><linearGradient id="giftBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d84a4a"/><stop offset="1" stop-color="#98232d"/></linearGradient><radialGradient id="giftGlow"><stop offset="0" stop-color="#f5d98d" stop-opacity=".9"/><stop offset="1" stop-color="#f5d98d" stop-opacity="0"/></radialGradient></defs>
+    <ellipse class="giftGlow" cx="32" cy="30" rx="37" ry="32" fill="url(#giftGlow)"/>
+    <rect x="8" y="25" width="48" height="31" rx="3" fill="url(#giftBox)" stroke="#76202a" stroke-width="1.3"/>
+    <rect x="5" y="18" width="54" height="12" rx="3" fill="#b52e38" stroke="#76202a" stroke-width="1.2"/>
+    <path d="M28 18h8v38h-8z" fill="#e9c779"/><path d="M7 25h50" stroke="#f2d99c" stroke-width="1" opacity=".55"/>
+    <path d="M32 18C17 20 13 12 18 7c5-5 12 1 14 11 2-10 9-16 14-11 5 5 1 13-14 11z" fill="none" stroke="#e9c779" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="32" cy="18" r="3.5" fill="#f4dda1"/>
   </svg>
   <span id="badge">0</span>
 </button>
@@ -401,10 +564,20 @@
 <div id="letterModal">
   <div id="letterCard">
     <button id="letterClose" aria-label="Sluiten">×</button>
-    <h2>Voor jou</h2>
-    <div id="letterSub"></div>
+    <h2>Een kerstcadeautje 🎄</h2>
+    <div id="letterSub">24 december · 21:00</div>
     <div id="letterBody"></div>
   </div>
+</div>
+
+<!-- Cinematische terugblik vóór de kerstbrief -->
+<div id="storyReveal" aria-hidden="true">
+  <button type="button" class="skip-reveal" id="skipReveal">Overslaan</button>
+  <div class="memory-frame" id="memoryFrame"></div>
+  <div class="reveal-quote">2026, het beste jaar van mijn leven</div>
+  <div class="date-ticker" id="dateTicker">30 JANUARI 2026</div>
+  <div class="countdown-screen" id="revealCountdown"><div class="countdown-number" id="countdownNumber">201</div></div>
+  <div class="heart-burst" id="heartBurst"></div>
 </div>
 
 <!-- Foto groot -->
@@ -466,18 +639,7 @@ const PLAYLIST = [
 
 ];
 
-// Brieven: één per datum, openen vanaf 07:00 's ochtends.
-// Wil je een datum erbij of weg? Voeg een regel toe of haal hem weg, de rest past zich aan.
-const LETTER_HOUR = 7;
-const LETTERS = [
-  { date: '2026-10-17', text: "Goedemorgen, Julie. Dankjewel voor het zijn van mijn potje geluk, elke keer als ik bij jou ben mag ik een klein stukje van dat geluk eruit halen. Daarmee vergeet ik alles behalve jou." },
-  { date: '2026-10-19', text: "-Zonder Julie is een groot gemis, maar ik ben zo blij dat ik weet wat liefde is- Dankjewel dat jij de reden dat ik weet wat houden van betekent <3." },
-   { date: '2026-10-20', text: "Het is zo oneerlijk dat de tijd met jou zo snel gaat maar zonder jou zo lang duurt. Soms lijkt het allemaal zo gewoon, maar nu ik je mis weet ik pas echt hoeveel ik van je houdt" }, 
- { date: '2026-10-21', text: "Zelfs op de momenten dat het er niks te beleven is of het tegen zit, laat een gedachte aan jou al een glimlach op mijn gezicht toveren." },
-  { date: '2026-10-23', text: "Al 9 dagen mijn favoriete persoon in de wereld niet gezien, gelukkig is het wachten bijna voorbij. nog een paar uurtjes wachten." }
-];
-// TEST: op true staan alle brieven direct open. Op false gelden de echte data en tijden.
-const PREVIEW_ALL_OPEN = false;
+// Kerstbrief: één brief, vrij te spelen op 24 december 2026 om 21:00.
 
 
 /* =====================================================
@@ -562,15 +724,16 @@ function heartAt(x, y, spread = 1) {
   ], { duration: 1100 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.3,1)' });
   anim.onfinish = () => el.remove();
 }
-function burstAt(x, y, n = 6) { for (let i = 0; i < n; i++) heartAt(x, y); }
+function burstAt(x, y, n = 6) { if (typeof modal !== 'undefined' && modal.classList.contains('show')) return; for (let i = 0; i < n; i++) heartAt(x, y); }
 
 let isDown = false, lastTrail = 0, lastX = 0, lastY = 0;
 document.addEventListener('pointerdown', (e) => {
+  if (modal?.classList.contains('show')) { isDown = false; return; }
   isDown = true; lastX = e.clientX; lastY = e.clientY;
   burstAt(e.clientX, e.clientY, 5);
 }, { passive: true });
 document.addEventListener('pointermove', (e) => {
-  if (!isDown) return;
+  if (!isDown || modal?.classList.contains('show')) return;
   const now = performance.now();
   if (now - lastTrail < 55 || Math.hypot(e.clientX - lastX, e.clientY - lastY) < 14) return;
   lastTrail = now; lastX = e.clientX; lastY = e.clientY;
@@ -722,7 +885,7 @@ function loadTrack(index, autoplay) {
   $('barFill').style.width = '0%';
   $('tCur').textContent = '0:00'; $('tDur').textContent = '0:00';
   if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: tr.artist, album: '06.06.2026' });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: tr.artist, album: 'Kerst 2026' });
   }
   if (autoplay) audio.play().catch(() => {});
 }
@@ -792,75 +955,432 @@ document.addEventListener('pointerdown', (e) => {
 }, { once: true });
 
 /* =====================================================
-   HART MET BRIEVEN OP VASTE DATA
+   KERSTCADEAU + DRIE PUZZELS + ÉÉN BRIEF
    ===================================================== */
 const heartBtn = $('heartBtn');
 const modal = $('letterModal');
-
-function loadRead() { try { return JSON.parse(localStorage.getItem('lettersRead') || '{}'); } catch (e) { return {}; } }
-function saveRead() { try { localStorage.setItem('lettersRead', JSON.stringify(readMap)); } catch (e) {} }
-let readMap = loadRead();
-
-function openTime(L) {
-  const [y, m, d] = L.date.split('-').map(Number);
-  return new Date(y, m - 1, d, LETTER_HOUR, 0, 0);
+const CHRISTMAS_OPEN = new Date(2026, 11, 24, 21, 0, 0).getTime();
+const SECRET_WORD = 'JIJ&IK';
+const PIECES = ['JIJ', '&', 'IK'];
+const LETTER_TEXT = `Goedemorgen, Julie.\n\nDankjewel voor het zijn van mijn potje geluk. Elke keer als ik bij jou ben, mag ik een klein stukje van dat geluk eruit halen. Zonder jou zou ik een groot gemis hebben, maar dankzij jou weet ik wat liefde is en wat houden van betekent.\n\nHet is zo oneerlijk dat de tijd met jou zo snel gaat, maar zonder jou zo lang duurt. Zelfs op momenten waarop er niets te beleven is of het even tegenzit, is een gedachte aan jou genoeg om een glimlach op mijn gezicht te toveren.\n\nJij bent mijn favoriete persoon in de wereld. Ik hou van je.\n\nFijne kerst ❤️`;
+const REVEAL_PHOTOS = [...PHOTOS, ...Array.from({length:21}, (_,i)=>`${i+12}.png`)]
+    .sort(() => Math.random() - 0.5);
+let revealTimer = null;
+let revealIntervals = [];
+let revealFinished = false;
+const REVEAL_TOTAL_MS = 6_030 + 650 + 30 * 600 + 3_000 + 1_450;
+function clearRevealTimers(){
+  if(revealTimer) clearTimeout(revealTimer);
+  revealTimer=null;
+  revealIntervals.forEach(clearInterval); revealIntervals=[];
 }
-const isUnlocked = (L) => PREVIEW_ALL_OPEN || Date.now() >= openTime(L).getTime();
-const dateLabel = (L) => openTime(L).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' });
-
-function unreadCount() { return LETTERS.filter(L => isUnlocked(L) && !readMap[L.date]).length; }
-function renderHeart() {
-  const n = unreadCount();
-  $('badge').textContent = n;
-  heartBtn.classList.toggle('hasNew', n > 0);
-}
-
-let justOpened = null;
-function renderLetters() {
-  const opened = LETTERS.filter(L => readMap[L.date]).length;
-  $('letterSub').textContent = `${opened} van ${LETTERS.length} brieven geopend`;
-  const time = String(LETTER_HOUR).padStart(2, '0') + ':00';
-  $('letterBody').innerHTML = LETTERS.map((L, i) => {
-    if (!isUnlocked(L)) {
-      return `<div class="slot locked"><span class="ico">🔒</span><div><b>Brief ${i + 1}</b><small>Opent op ${dateLabel(L)} om ${time}</small></div></div>`;
+function startStoryReveal(){
+  const screen=$('storyReveal'), frame=$('memoryFrame'), burst=$('heartBurst');
+  if(!screen||!frame||!burst){puzzleState.revealSeen=true;savePuzzleState();renderHeart();return;}
+  clearRevealTimers(); revealFinished=false;
+  closeLetters();
+  screen.classList.remove('fade-away','final-moment');
+  frame.innerHTML=REVEAL_PHOTOS.map((src,i)=>`<img class="memory-photo" data-memory="${i}" src="${encodeURI(src)}" alt="Herinnering ${i+1}">`).join('');
+  frame.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.style.display='none';}));
+  burst.innerHTML=''; burst.classList.remove('active');
+  for(let i=0;i<280;i++){
+    const h=document.createElement('span');h.className='burst-heart';h.textContent=['❤️','💗','💕','💖','💘'][i%5];
+    const angle=(Math.PI*2*i)/280 + (Math.random()-.5)*.045;
+    const distance=Math.hypot(innerWidth,innerHeight)*(.72+Math.random()*.42);
+    h.style.setProperty('--x',`${Math.cos(angle)*distance}px`);
+    h.style.setProperty('--y',`${Math.sin(angle)*distance}px`);
+    h.style.setProperty('--r',`${Math.random()*180-90}deg`);
+    h.style.setProperty('--d',`${Math.random()*.12}s`);
+    burst.appendChild(h);
+  }
+  $('revealCountdown').style.display='flex';
+  $('revealCountdown').classList.remove('hide');
+  $('countdownNumber').textContent='201';
+  $('dateTicker').textContent='30 JANUARI 2026';
+  $('dateTicker').style.opacity='1';
+  screen.classList.add('show');screen.setAttribute('aria-hidden','false');
+  let count=201;
+  const countdown=setInterval(()=>{
+    count=Math.max(0,count-1); $('countdownNumber').textContent=String(count);
+    if(count===0){
+      clearInterval(countdown);
+      $('revealCountdown').classList.add('hide');
+      setTimeout(()=>{ $('revealCountdown').style.display='none'; beginPhotoTimeline(); },650);
     }
-    if (!readMap[L.date]) {
-      return `<button class="slot unread" data-key="${L.date}"><span class="ico">✉️</span><div><b>Brief ${i + 1}</b><small>${dateLabel(L)} · tik om te openen</small></div></button>`;
-    }
-    return `<div class="slot opened ${justOpened === L.date ? 'justOpened' : ''}"><div class="sHead">✉️ ${dateLabel(L)}</div><p>${L.text}</p></div>`;
-  }).join('');
-  justOpened = null;
+  },30);
+  revealIntervals.push(countdown);
 }
-
-$('letterBody').addEventListener('click', (e) => {
-  const btn = e.target.closest('.slot.unread');
-  if (!btn) return;
-  const key = btn.dataset.key;
-  readMap[key] = true; saveRead();
-  justOpened = key;
-  const r = btn.getBoundingClientRect();
-  burstAt(r.left + r.width / 2, r.top + r.height / 2, 12);
-  renderLetters(); renderHeart();
-});
-
-function openLetters() {
+function beginPhotoTimeline(){
+  const photos=[...$('memoryFrame').querySelectorAll('.memory-photo')];
+  const from=new Date(2026,0,30), to=new Date(2026,11,24);
+  let photoIndex=0;
+  const totalDays=Math.round((to-from)/86400000);
+  const photoRunMs=photos.length*600;
+  const timelineStart=Date.now();
+  const dateTimer=setInterval(()=>{
+    // Laat de datum exact gelijk oplopen met de fotoreeks; beide eindigen samen.
+    const progress=Math.min(1, (Date.now()-timelineStart) / photoRunMs);
+    const dayOffset=Math.round(totalDays*progress);
+    const d=new Date(from.getTime()+dayOffset*86400000);
+    $('dateTicker').textContent=d.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+  },40);
+  revealIntervals.push(dateTimer);
+  function showNext(){
+    photos.forEach(p=>p.classList.remove('active'));
+    if(photoIndex<photos.length){
+      photos[photoIndex].classList.add('active');
+      photoIndex++;
+      revealTimer=setTimeout(showNext,600);
+    } else {
+      const lastDate=new Date(to);
+      $('dateTicker').textContent=lastDate.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+      $('storyReveal').classList.add('final-moment');
+      burstHearts();
+    }
+  }
+  showNext();
+}
+function burstHearts(){
+  $('heartBurst').classList.add('active');
+  revealTimer=setTimeout(finishStoryReveal,3000);
+}
+function finishStoryReveal(){
+  if(revealFinished)return;
+  revealFinished=true; clearRevealTimers();
+  puzzleState.revealSeen=true;
+  savePuzzleState();
+  // De film eindigt; de brief staat klaar achter het hart-icoon.
+  // Julie opent de brief zelf door op het hartje te klikken.
+  const screen=$('storyReveal');
+  screen?.classList.add('fade-away');
+  revealTimer=setTimeout(()=>{
+    screen?.classList.remove('show','fade-away','final-moment');
+    screen?.setAttribute('aria-hidden','true');
+    renderHeart();
+  },1450);
+}
+$('skipReveal')?.addEventListener('click',finishStoryReveal);
+const QUERY_PARAMS = new URLSearchParams(location.search);
+const LETTER_PREVIEW = ['1','true'].includes(QUERY_PARAMS.get('letterpreview'));
+const REVEAL_PREVIEW = ['1','true'].includes(QUERY_PARAMS.get('revealpreview'));
+const PREVIEW_MODE = LETTER_PREVIEW || REVEAL_PREVIEW || ['1','true'].includes(QUERY_PARAMS.get('preview')) || QUERY_PARAMS.get('test') === '1';
+const PUZZLE_STORAGE_KEY = PREVIEW_MODE ? 'christmasPuzzle2026_preview_v5' : 'christmasPuzzle2026_v5';
+let testMode = false, testTime = null; // alleen gebruikt door het testpaneel
+// Voorbeeldlinks beginnen altijd schoon.
+let puzzleState = PREVIEW_MODE ? { solved:[false,false,false], unlocked:false, revealSeen:false } : loadPuzzleState();
+// Alleen voor de demonstratie: toon direct hoe de geopende kerstbrief eruitziet.
+if (LETTER_PREVIEW || REVEAL_PREVIEW) puzzleState.unlocked = true;
+if (LETTER_PREVIEW) puzzleState.revealSeen = true;
+let activePuzzle = puzzleState.solved.indexOf(false);
+if (activePuzzle < 0) activePuzzle = 0;
+let hintLevel = [0,0,0];
+let feedback = '';
+// Juiste volgorde: 6, 3, 5, 2, 1, 4, ontwerp 12, ontwerp 13/14 (laatste twee omwisselbaar).
+const PHOTO_ORDER_CORRECT = [6,3,5,1,0,4,7,8,2];
+let photoPuzzleOrder = shufflePhotoOrder();
+let slideTiles = createSlidePuzzle();
+let draggedPhotoIndex = null;
+let doorQuestionIndex = 0;
+let foundDoors = [];
+function shufflePhotoOrder() {
+  const a = PHOTOS.map((_,i)=>i);
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  // Zorg dat de puzzel bij openen niet toevallig al opgelost staat.
+  if(isPhotoOrderCorrect(a)){[a[0],a[1]]=[a[1],a[0]];}
+  return a;
+}
+function isPhotoOrderCorrect(order) {
+  if(order.length!==9) return false;
+  return order.slice(0,7).every((v,i)=>v===PHOTO_ORDER_CORRECT[i]) &&
+    ((order[7]===8 && order[8]===2)||(order[7]===2 && order[8]===8));
+}
+function movePhoto(from,to) {
+  if(to<0||to>=photoPuzzleOrder.length) return;
+  const [item]=photoPuzzleOrder.splice(from,1); photoPuzzleOrder.splice(to,0,item);
   renderLetters();
-  heartBtn.classList.add('open');
-  modal.classList.add('show');
-  paused = true;
 }
-function closeLetters() {
-  heartBtn.classList.remove('open');
-  modal.classList.remove('show');
-  paused = false;
+function photoPuzzleMarkup() {
+  const tiles=photoPuzzleOrder.map((photoIndex,position)=>{
+    return `<div class="photo-order-item" draggable="true" data-photo-position="${position}">
+      <img src="${encodeURI(PHOTOS[photoIndex])}" alt="Foto ${position+1}">
+      <span class="photo-number">${position+1}.</span>
+      <div class="photo-order-controls"><button type="button" data-move-photo="${position}" data-direction="-1" aria-label="Verplaats omhoog" ${position===0?'disabled':''}>↑</button><button type="button" data-move-photo="${position}" data-direction="1" aria-label="Verplaats omlaag" ${position===8?'disabled':''}>↓</button></div>
+    </div>`;
+  }).join('');
+  return `<h3 class="puzzle-title">Puzzel 1 · De juiste herinneringen</h3>
+    <p class="puzzle-copy">Zet de foto's op volgorde van oud naar nieuw. Sleep de foto's naar de juiste plek of gebruik de pijltjes onder elke foto. De laatste twee foto's zijn van hetzelfde moment, dus die mogen omgewisseld staan.</p>
+    <div class="photo-order-grid" id="photoOrderGrid">${tiles}</div>
+    <p class="photo-order-note">Oudste foto bovenaan · nieuwste foto onderaan</p>
+    <button class="puzzle-action" id="checkPhotoOrder">Controleer volgorde</button>`;
 }
-heartBtn.addEventListener('click', openLetters);
-$('letterClose').addEventListener('click', closeLetters);
-modal.addEventListener('click', (e) => { if (e.target === modal) closeLetters(); });
 
+function doorPuzzleMarkup() {
+  const questions = [
+    { text: 'Op welk huisnummer woon ik?', answer: 7 },
+    { text: 'Wat is mijn favoriete nummer?', answer: 3 },
+    { text: 'Hoeveel (doop)namen heb ik?', answer: 4 },
+    { text: 'Op welke dag in januari hadden we onze eerste date?', answer: 30 }
+  ];
+  const q = questions[doorQuestionIndex];
+  const doors = Array.from({length:30},(_,i)=>{
+    const n=i+1, found=foundDoors.includes(n);
+    return `<button type="button" class="christmas-door ${found?'found':''}" data-door="${n}" ${found?'disabled':''} aria-label="Kerstdeurtje ${n}">${found?'✓':n}</button>`;
+  }).join('');
+  return `<h3 class="puzzle-title">Puzzel 3 · De juiste kerstdeurtjes</h3>
+    <p class="puzzle-copy">Beantwoord de vier persoonlijke vragen door steeds het juiste genummerde deurtje te openen. Je krijgt de laatste hint pas als alle vier de vragen goed zijn.</p>
+    <div class="door-progress">${questions.map((_,i)=>`<span class="${i<doorQuestionIndex?'done':''}"></span>`).join('')}</div>
+    <p class="puzzle-copy" style="text-align:center"><b>Vraag ${doorQuestionIndex+1} van 4</b></p>
+    <p class="puzzle-title" style="text-align:center;margin:8px 0 12px">${q.text}</p>
+    <div class="door-grid">${doors}</div>
+    <div class="puzzle-feedback" id="puzzleFeedback">${feedback}</div>`;
+}
+
+function loadPuzzleState() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PUZZLE_STORAGE_KEY) || '{}');
+    return { solved: Array.isArray(v.solved) && v.solved.length === 3 ? v.solved.map(Boolean) : [false,false,false], unlocked: !!v.unlocked, revealSeen: !!v.revealSeen };
+  } catch(e) { return { solved:[false,false,false], unlocked:false, revealSeen:false }; }
+}
+function savePuzzleState() { if (testMode) return; try { localStorage.setItem(PUZZLE_STORAGE_KEY, JSON.stringify(puzzleState)); } catch(e) {} }
+function isChristmasTime() { return testTime !== null ? testTime : PREVIEW_MODE || Date.now() >= CHRISTMAS_OPEN; }
+function allSolved() { return puzzleState.solved.every(Boolean); }
+function fmtCountdown(ms) {
+  const sec=Math.max(0,Math.floor(ms/1000)), d=Math.floor(sec/86400), h=Math.floor(sec%86400/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return `${d}d ${String(h).padStart(2,'0')}u ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+}
+function renderHeart() {
+  const ready = isChristmasTime() && !puzzleState.unlocked;
+  $('badge').textContent = ready ? '!' : (puzzleState.revealSeen ? '♥' : '');
+  heartBtn.classList.toggle('hasNew', ready || puzzleState.unlocked);
+}
+function createSlidePuzzle() {
+  const a=[1,2,3,4,5,6,7,8,0]; let empty=8, previous=-1;
+  for(let n=0;n<90;n++) { const choices=[empty-3,empty+3,...(empty%3?[empty-1]:[]),...(empty%3<2?[empty+1]:[])].filter(i=>i>=0&&i<9&&Math.abs(Math.floor(i/3)-Math.floor(empty/3))+Math.abs(i%3-empty%3)===1&&i!==previous); const pick=choices[Math.floor(Math.random()*choices.length)]; [a[empty],a[pick]]=[a[pick],a[empty]]; previous=empty; empty=pick; }
+  return a;
+}
+function slidePuzzleMarkup() {
+  return `<h3 class="puzzle-title">Puzzel 2 · Schuif de cijfers</h3><p class="puzzle-copy">Schuif de cijfers naar de juiste volgorde. Tik steeds op een cijfer naast het lege vakje. Begin bij 1 en eindig bij 8.</p><div class="slide-board" aria-label="Schuifpuzzel">${slideTiles.map((n,i)=>`<button type="button" class="slide-tile ${n===0?'empty':''}" data-slide-tile="${i}" ${n===0?'disabled':''}>${n||''}</button>`).join('')}</div><p class="slide-note">Juiste volgorde: 1 t/m 8 · het laatste vakje blijft leeg</p><div class="puzzle-feedback" id="puzzleFeedback">${feedback}</div>`;
+}
+function moveSlideTile(position) {
+  const empty=slideTiles.indexOf(0), adjacent=Math.abs(Math.floor(position/3)-Math.floor(empty/3))+Math.abs(position%3-empty%3)===1;
+  if(!adjacent)return;
+  [slideTiles[position],slideTiles[empty]]=[slideTiles[empty],slideTiles[position]];
+  if(slideTiles.every((n,i)=>n===(i===8?0:i+1))) { solvePuzzle(1); return; }
+  feedback=''; renderLetters();
+}
+function renderLetters() {
+  const body=$('letterBody');
+  if (!isChristmasTime()) {
+    body.innerHTML=`<div class="locked-note"><div style="font-size:38px;margin-bottom:8px">🎁</div><b>Er ligt iets voor je klaar…</b><p class="puzzle-copy">Je kerstcadeautje gaat open op 24 december 2026 om 21:00 uur.</p><div class="countdown" id="christmasCountdown">${fmtCountdown(CHRISTMAS_OPEN-Date.now())}</div><p class="puzzle-copy">Daarna kun je drie puzzels oplossen om je brief te openen.</p></div>`;
+    return;
+  }
+  // De brief is er pas nadat de animatie is afgespeeld.
+  if (puzzleState.unlocked && !puzzleState.revealSeen) {
+    body.innerHTML='<div class="locked-note"><b>Eerst nog even terugkijken…</b><p class="puzzle-copy">Je brief verschijnt na de animatie.</p><button type="button" id="playReveal" style="padding:10px 18px;border-radius:8px;background:#28513d;color:#fff">Bekijk de animatie</button></div>';
+    return;
+  }
+  if (puzzleState.unlocked) {
+    body.innerHTML=`<div class="slot opened"><div class="sHead">🎄 24 december 2026 · 21:00</div><p class="letter-text">${LETTER_TEXT.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p><div class="letter-sign">Heel veel liefs ❤️</div></div>`;
+    return;
+  }
+  const solvedCount=puzzleState.solved.filter(Boolean).length;
+  let html=`${PREVIEW_MODE?'<p class="puzzle-intro" style="text-align:center;color:#8b6a43;font-weight:700">VOORBEELDWEERGAVE · je voortgang wordt apart opgeslagen</p>':''}<p class="puzzle-intro">Drie puzzels. Drie stukjes. Samen vormen ze het woord waarmee je de brief opent.</p><div class="puzzle-progress">${PIECES.map((p,i)=>`<span class="piece ${puzzleState.solved[i]?'done':''}">${puzzleState.solved[i]?p:'?'}</span>`).join('')}</div>`;
+  if (allSolved()) {
+    html+=`<h3 class="puzzle-title">Bijna… welk woord vormen de stukjes?</h3><p class="puzzle-copy">Zet de drie gevonden stukjes in de juiste volgorde. Het codewoord bestaat uit drie delen.</p><input class="puzzle-input" id="finalWord" maxlength="12" autocomplete="off" placeholder="Jij & Ik"><button class="puzzle-action" id="checkWord">Open mijn brief</button><div class="puzzle-feedback" id="puzzleFeedback">${feedback}</div>`;
+    body.innerHTML=html; return;
+  }
+  html+=`<div class="puzzle-tabs">${[0,1,2].map(i=>`<button class="puzzle-tab ${activePuzzle===i?'active':''} ${puzzleState.solved[i]?'done':''}" data-puzzle="${i}">${puzzleState.solved[i]?'✓ ':''}Puzzel ${i+1}</button>`).join('')}</div>`;
+  if (puzzleState.solved[activePuzzle]) html+=`<p class="puzzle-copy">Deze puzzel heb je al opgelost ✓</p>`;
+  else if(activePuzzle===0) {
+    html+=photoPuzzleMarkup();
+  } else if(activePuzzle===1) {
+    html+=slidePuzzleMarkup();
+  } else {
+    html+=doorPuzzleMarkup();
+  }
+  if(activePuzzle!==2) html+=`<button class="puzzle-hint" id="showHint">Geef me een hint (${hintLevel[activePuzzle]+1}/3)</button><div class="puzzle-feedback" id="puzzleFeedback">${feedback}</div>`;
+  body.innerHTML=html;
+}
+const HINTS=[
+  ['Begin met de foto die bij de oudste datum hoort.','Zet daarna de volgende vijf foto’s op datum.','De laatste drie foto’s komen daarna. De twee nieuwste foto’s mogen onderling wisselen.'],
+  ['Je mag alleen een cijfer verplaatsen dat direct naast het lege vakje staat.','Werk rij voor rij: eerst 1, 2 en 3 bovenaan.','Daarna 4, 5, 6 en onderaan 7, 8 met het lege vakje rechtsonder.'],
+  ['Tel alleen de sneeuwvlokken en daarna de sterren.','Je vindt 9 sneeuwvlokken en 11 sterren.','9 = I en 11 = K.']
+];
+function solvePuzzle(i) {
+  puzzleState.solved[i]=true; savePuzzleState();
+  const next=puzzleState.solved.indexOf(false); if(next>=0) activePuzzle=next;
+  feedback='Goed gedaan! Je hebt een stukje gevonden.'; hintLevel[i]=0; renderLetters(); renderHeart();
+}
+$('letterBody').addEventListener('click',(e)=>{
+  const tab=e.target.closest('[data-puzzle]');
+  if(tab){activePuzzle=Number(tab.dataset.puzzle);feedback='';renderLetters();return;}
+  if(e.target.id==='playReveal'){startStoryReveal();return;}
+  if(e.target.id==='showHint'){
+    const i=activePuzzle, n=Math.min(hintLevel[i],2); feedback=HINTS[i][n]; hintLevel[i]=Math.min(hintLevel[i]+1,2); renderLetters(); return;
+  }
+  if(e.target.closest('[data-move-photo]')){
+    const btn=e.target.closest('[data-move-photo]');
+    movePhoto(Number(btn.dataset.movePhoto),Number(btn.dataset.movePhoto)+Number(btn.dataset.direction)); return;
+  }
+  if(e.target.hasAttribute('data-slide-tile')){moveSlideTile(Number(e.target.dataset.slideTile));return;}
+  if(e.target.hasAttribute('data-door')){
+    const chosen=Number(e.target.dataset.door);
+    const answers=[7,3,4,30];
+    if(chosen===answers[doorQuestionIndex]){
+      foundDoors.push(chosen);
+      feedback='';
+      doorQuestionIndex++;
+      if(doorQuestionIndex===4){solvePuzzle(2);return;}
+      renderLetters();
+    } else {
+      feedback='Dit is niet het juiste deurtje. Probeer het nog eens!';
+      renderLetters();
+    }
+    return;
+  }
+  if(e.target.id==='checkPhotoOrder'){
+    if(isPhotoOrderCorrect(photoPuzzleOrder)) solvePuzzle(0);
+    else {feedback="Nog niet helemaal. Kijk goed naar de volgorde van de foto's.";renderLetters();} return;
+  }
+  if(e.target.id==='checkPuzzle'){
+    const val=($('puzzleAnswer')?.value||'').trim().toUpperCase().replace(/\s/g,'');
+    if(val===PIECES[activePuzzle]) solvePuzzle(activePuzzle);
+    else {feedback='Dat klopt nog niet. Probeer het nog eens.';renderLetters();} return;
+  }
+  if(e.target.id==='checkWord'){
+    const val=($('finalWord')?.value||'').trim().toUpperCase().replace(/\s/g,'');
+    if(val===SECRET_WORD){puzzleState.unlocked=true;savePuzzleState();feedback='';renderHeart();startStoryReveal();}
+    else {feedback='Dat woord klopt nog niet. Zet de drie stukjes in de juiste volgorde.';renderLetters();} return;
+  }
+});
+$('letterBody').addEventListener('dragstart',(e)=>{
+  const tile=e.target.closest('[data-photo-position]'); if(!tile)return;
+  draggedPhotoIndex=Number(tile.dataset.photoPosition); e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain',String(draggedPhotoIndex)); tile.classList.add('dragging');
+});
+$('letterBody').addEventListener('dragover',(e)=>{
+  const tile=e.target.closest('[data-photo-position]'); if(!tile)return;
+  e.preventDefault(); tile.classList.add('drag-over');
+});
+$('letterBody').addEventListener('dragleave',(e)=>{const tile=e.target.closest('[data-photo-position]');if(tile)tile.classList.remove('drag-over');});
+$('letterBody').addEventListener('drop',(e)=>{
+  const tile=e.target.closest('[data-photo-position]'); if(!tile||draggedPhotoIndex===null)return;
+  e.preventDefault(); const target=Number(tile.dataset.photoPosition); tile.classList.remove('drag-over');
+  const [moved]=photoPuzzleOrder.splice(draggedPhotoIndex,1); photoPuzzleOrder.splice(target,0,moved); draggedPhotoIndex=null; renderLetters();
+});
+$('letterBody').addEventListener('dragend',()=>{draggedPhotoIndex=null;document.querySelectorAll('.photo-order-item').forEach(el=>el.classList.remove('dragging','drag-over'));});
+$('letterBody').addEventListener('keydown',(e)=>{if(e.key==='Enter'){if(e.target.id==='puzzleAnswer')$('checkPuzzle')?.click();if(e.target.id==='finalWord')$('checkWord')?.click();}});
+function openLetters(){renderLetters();heartBtn.classList.add('open');modal.classList.add('show');paused=true;}
+function closeLetters(){heartBtn.classList.remove('open');modal.classList.remove('show');paused=false;}
+heartBtn.addEventListener('click',openLetters);
+$('letterClose').addEventListener('click',closeLetters);
+modal.addEventListener('click',(e)=>{if(e.target===modal)closeLetters();});
+setInterval(()=>{const el=$('christmasCountdown');if(el&&!isChristmasTime()){el.textContent=fmtCountdown(CHRISTMAS_OPEN-Date.now());}else if(el&&isChristmasTime()){renderLetters();renderHeart();}},1000);
 renderHeart();
-setInterval(renderHeart, 60000);
-document.addEventListener('visibilitychange', renderHeart);
+if(REVEAL_PREVIEW && !LETTER_PREVIEW){ setTimeout(startStoryReveal, 500); }
+// Is de pagina tijdens de onthulling herstart? Speel de onthulling dan opnieuw af.
+// Na een afgeronde/overgeslagen onthulling blijft de brief direct beschikbaar.
+if(!PREVIEW_MODE && puzzleState.unlocked && !puzzleState.revealSeen){ setTimeout(startStoryReveal, 500); }
+setInterval(renderHeart,1000);
+document.addEventListener('visibilitychange',renderHeart);
+
+/* Sneeuwlaag: groeit op elk scherm tot net onder de counter. */
+(function makeSnow(){
+ const ground=$('snowGround');
+ const counter=$('counter');
+ function fitSnowBelowCounter(){
+  if(!ground || !counter) return;
+  const rect=counter.getBoundingClientRect();
+  // Laat een kleine opening tussen de counter en de sneeuw; de counter blijft erboven zichtbaar.
+  const height=Math.max(0, Math.ceil(window.innerHeight - rect.bottom - 55));
+  ground.style.setProperty('--snow-height', `${height}px`);
+ }
+ fitSnowBelowCounter();
+ window.addEventListener('resize', fitSnowBelowCounter, {passive:true});
+ window.addEventListener('orientationchange', ()=>setTimeout(fitSnowBelowCounter,150), {passive:true});
+
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const layer=$('snowLayer');
+  for(let i=0;i<34;i++){
+   const f=document.createElement('span');f.className='snowflake';f.textContent='❄';
+   const size=7+Math.random()*11, duration=12+Math.random()*20;
+   f.style.cssText=`left:${Math.random()*100}vw;font-size:${size}px;opacity:${.2+Math.random()*.55};--drift:${-35+Math.random()*70}px;animation-duration:${duration}s;animation-delay:${-Math.random()*duration}s`;
+   layer.appendChild(f);
+  }
+ }
+ // In preview is de sneeuw direct zichtbaar; op de echte pagina na één minuut.
+ const preview = ['1','true'].includes(new URLSearchParams(location.search).get('preview')) || new URLSearchParams(location.search).get('test') === '1';
+ if(preview) ground.classList.add('settled');
+ else setTimeout(()=>{ fitSnowBelowCounter(); ground.classList.add('settled'); }, 60_000);
+})();
+
+</script>
+ 
+
+<!-- TESTPANEEL: open met 5x tikken op de teller, of met ?test=1 achter de link -->
+<div id="testPanel" hidden style="position:fixed;left:8px;top:8px;z-index:1300;width:190px;max-height:80vh;overflow:auto;padding:8px;border-radius:10px;background:#fff;color:#222;font:13px/1.3 system-ui,sans-serif;box-shadow:0 4px 18px #0008">
+  <b>Testpaneel</b> <button data-t="min">_</button> <button data-t="close">sluit</button>
+  <div id="testButtons" style="display:grid;gap:4px;margin-top:6px">
+    <button data-t="lock">1. Vóór 24 december</button>
+    <button data-t="open">2. Puzzels openen</button>
+    <button data-t="solve">3. Volgende puzzel oplossen</button>
+    <button data-t="word">4. Naar het codewoord (JIJ&amp;IK)</button>
+    <button data-t="film">5. Animatie afspelen</button>
+    <button data-t="letter">6. Brief na animatie</button>
+    <button data-t="photo">Volgende foto</button>
+    <button data-t="big">Foto groot</button>
+    <button data-t="play">Muziek aan/uit</button>
+    <button data-t="song">Volgend nummer</button>
+    <button data-t="hearts">Hartjes</button>
+    <button data-t="snow">Sneeuwlaag aan/uit</button>
+  </div>
+</div>
+<style>#testPanel button{padding:5px 7px;border:1px solid #bbb;border-radius:6px;background:#f3f3f3;color:#222;cursor:pointer;text-align:left}</style>
+<script>
+(function(){
+  const panel=$('testPanel');
+  function start(){ testMode=true; panel.hidden=false; }
+  let taps=0, last=0;
+  document.addEventListener('pointerdown',e=>{
+    const r=$('counter').getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) return;
+    taps = Date.now()-last<800 ? taps+1 : 1; last=Date.now();
+    if(taps>=5){taps=0;start();}
+  },true);
+  if(new URLSearchParams(location.search).get('test')==='1') start();
+
+  function set(solved,unlocked,seen){
+    testTime=true;
+    puzzleState={solved:[0,1,2].map(i=>i<solved),unlocked,revealSeen:seen};
+    activePuzzle=Math.min(solved,2); feedback=''; renderHeart();
+  }
+  function stopFilm(){
+    clearRevealTimers(); revealFinished=true;
+    $('storyReveal').classList.remove('show','fade-away','final-moment');
+    $('storyReveal').setAttribute('aria-hidden','true');
+  }
+  const actions={
+    min(){ const b=$('testButtons'); b.style.display=b.style.display==='none'?'grid':'none'; },
+    close(){ stopFilm(); closeLetters(); testMode=false; testTime=null; puzzleState=loadPuzzleState(); renderHeart(); panel.hidden=true; },
+    lock(){ set(0,false,false); testTime=false; renderHeart(); openLetters(); },
+    open(){ set(0,false,false); doorQuestionIndex=0; foundDoors=[]; openLetters(); },
+    solve(){ const n=puzzleState.solved.filter(Boolean).length; set(Math.min(n+1,3),false,false); openLetters(); },
+    word(){ set(3,false,false); openLetters(); },
+    film(){ set(3,true,false); startStoryReveal(); },
+    letter(){ set(3,true,true); openLetters(); },
+    photo(){ closeLetters(); go(1); },
+    big(){ closeLetters(); openLightbox(0); },
+    play(){ togglePlay(); },
+    song(){ nextSong(); },
+    hearts(){ closeLetters(); burstAt(innerWidth/2,innerHeight/2,30); },
+    snow(){ $('snowGround').classList.toggle('settled'); }
+  };
+  panel.addEventListener('click',e=>{
+    const k=e.target.dataset.t; if(!k)return;
+    if(!['min','close','film','play','song','snow'].includes(k)){ stopFilm(); closeLightbox(); }
+    actions[k]();
+  });
+})();
 </script>
 </body>
 </html>
