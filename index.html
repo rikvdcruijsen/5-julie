@@ -963,12 +963,12 @@ const CHRISTMAS_OPEN = new Date(2026, 11, 24, 21, 0, 0).getTime();
 const SECRET_WORD = 'JIJ&IK';
 const PIECES = ['JIJ', '&', 'IK'];
 const LETTER_TEXT = `Goedemorgen, Julie.\n\nDankjewel voor het zijn van mijn potje geluk. Elke keer als ik bij jou ben, mag ik een klein stukje van dat geluk eruit halen. Zonder jou zou ik een groot gemis hebben, maar dankzij jou weet ik wat liefde is en wat houden van betekent.\n\nHet is zo oneerlijk dat de tijd met jou zo snel gaat, maar zonder jou zo lang duurt. Zelfs op momenten waarop er niets te beleven is of het even tegenzit, is een gedachte aan jou genoeg om een glimlach op mijn gezicht te toveren.\n\nJij bent mijn favoriete persoon in de wereld. Ik hou van je.\n\nFijne kerst ❤️`;
-const REVEAL_PHOTOS = [...PHOTOS, ...Array.from({length:21}, (_,i)=>`${i+12}.png`)]
+const REVEAL_PHOTOS = [...PHOTOS, ...Array.from({length:47}, (_,i)=>`${i+12}.png`)]
     .sort(() => Math.random() - 0.5);
 let revealTimer = null;
 let revealIntervals = [];
 let revealFinished = false;
-const REVEAL_TOTAL_MS = 6_030 + 650 + 30 * 600 + 3_000 + 1_450;
+const REVEAL_TOTAL_MS = 6_030 + 650 + 56 * 600 + 3_000 + 1_450;
 function clearRevealTimers(){
   if(revealTimer) clearTimeout(revealTimer);
   revealTimer=null;
