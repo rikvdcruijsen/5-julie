@@ -302,6 +302,8 @@
   #storyReveal .heart-burst.active .burst-heart{animation:heartFly 2.88s cubic-bezier(.12,.75,.22,1) forwards;animation-delay:var(--d);}
   #storyReveal .skip-reveal{position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top));z-index:8;border:1px solid rgba(255,255,255,.42);background:rgba(0,0,0,.38);color:#fff;border-radius:30px;padding:10px 15px;font:12px Arial,sans-serif;cursor:pointer;backdrop-filter:blur(8px);}
   @keyframes cinemaPhoto{0%{opacity:0;transform:scale(.94);filter:brightness(.5) blur(4px)}14%{opacity:1}78%{opacity:1;transform:scale(1);filter:brightness(1) blur(0)}100%{opacity:0;transform:scale(1);filter:brightness(.75) blur(2px)}}
+  #storyReveal .memory-photo.hold.active{animation-name:cinemaHold;}
+  @keyframes cinemaHold{0%{opacity:0;transform:scale(.94)}20%,100%{opacity:1;transform:scale(1)}}
   @keyframes heartFly{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(1.6) rotate(var(--r))}}
   @media(max-width:600px){#storyReveal .memory-photo{width:100%;height:100%;object-fit:contain;}#storyReveal .reveal-quote{top:calc(12vh + env(safe-area-inset-top));width:90vw;font-size:clamp(25px,7vw,36px);}#storyReveal .date-ticker{bottom:calc(9vh + env(safe-area-inset-bottom));}}
   @media(prefers-reduced-motion:reduce){#storyReveal .memory-photo.active{animation-duration:.2s!important}}
@@ -964,7 +966,9 @@ const SECRET_WORD = 'JIJ&IK';
 const PIECES = ['JIJ', '&', 'IK'];
 const LETTER_TEXT = `Goedemorgen, Julie.\n\nDankjewel voor het zijn van mijn potje geluk. Elke keer als ik bij jou ben, mag ik een klein stukje van dat geluk eruit halen. Zonder jou zou ik een groot gemis hebben, maar dankzij jou weet ik wat liefde is en wat houden van betekent.\n\nHet is zo oneerlijk dat de tijd met jou zo snel gaat, maar zonder jou zo lang duurt. Zelfs op momenten waarop er niets te beleven is of het even tegenzit, is een gedachte aan jou genoeg om een glimlach op mijn gezicht te toveren.\n\nJij bent mijn favoriete persoon in de wereld. Ik hou van je.\n\nFijne kerst ❤️`;
 const REVEAL_PHOTOS = [...PHOTOS, ...Array.from({length:47}, (_,i)=>`${i+12}.png`)]
-    .sort(() => Math.random() - 0.5);
+    .filter(src => src !== '1.png')
+    .sort(() => Math.random() - 0.5)
+    .concat('1.png'); // 1.png is altijd het slotbeeld
 let revealTimer = null;
 let revealIntervals = [];
 let revealFinished = false;
@@ -1034,8 +1038,9 @@ function beginPhotoTimeline(){
   },40);
   revealIntervals.push(dateTimer);
   function showNext(){
-    photos.forEach(p=>p.classList.remove('active'));
     if(photoIndex<photos.length){
+      photos.forEach(p=>p.classList.remove('active'));
+      if(photoIndex===photos.length-1) photos[photoIndex].classList.add('hold');
       photos[photoIndex].classList.add('active');
       photoIndex++;
       revealTimer=setTimeout(showNext,600);
@@ -1043,7 +1048,7 @@ function beginPhotoTimeline(){
       const lastDate=new Date(to);
       $('dateTicker').textContent=lastDate.toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();
       $('storyReveal').classList.add('final-moment');
-      burstHearts();
+      revealTimer=setTimeout(burstHearts,2000);
     }
   }
   showNext();
@@ -1188,7 +1193,7 @@ function renderLetters() {
     return;
   }
   if (puzzleState.unlocked) {
-    body.innerHTML=`<div class="slot opened"><div class="sHead">🎄 24 december 2026 · 21:00</div><p class="letter-text">${LETTER_TEXT.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p><div class="letter-sign">Heel veel liefs ❤️</div></div>`;
+    body.innerHTML=`<div class="slot opened"><div class="sHead">🎄 24 december 2026 · 21:00</div><p class="letter-text">${LETTER_TEXT.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p><div class="letter-sign">Heel veel liefs ❤️</div><button type="button" id="playReveal" style="margin:16px 0 6px;padding:10px 18px;border-radius:8px;background:#28513d;color:#fff">Animatie opnieuw bekijken</button></div>`;
     return;
   }
   const solvedCount=puzzleState.solved.filter(Boolean).length;
